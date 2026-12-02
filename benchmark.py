@@ -8,10 +8,10 @@ from src.core.graph import NodeGraph
 from src.core.prm import PRM2D
 from src.samplers.uniform import UniformValidStateSampler
 
-NUM_RUNS = 10  # change this one
+NUM_RUNS = 100  # change this one
 MAP_SIZE = 20.0
-WIDTHS = [2.0, 1.0, 0.5, 0.25]
-SAMPLE_NUM = 800
+WIDTHS = [2.0, 1.0, 0.5, 0.25, 0.1]
+SAMPLE_NUM = 2000
 K_NEIGHBORS = 15
 
 MAPS = {
