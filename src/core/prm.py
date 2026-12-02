@@ -100,7 +100,7 @@ class PRM2D:
             ):
                 self.graph.add_edge(state, neighbor)
 
-    def run(self, sample_num, k: int = 5, max_attempts=None):
+    def run(self, sample_num, k: int = 5, max_attempts=None, stop_when_found=True):
         if sample_num < 0:
             raise ValueError("Sample numbers must be non-negative")
         if k <= 0:
@@ -115,6 +115,7 @@ class PRM2D:
             added = 0
             attempts = 0
             while added < sample_num and attempts < max_attempts:
+                is_added = False
                 attempts += 1
                 # Sampling phase
                 sampling_start = time.perf_counter()
@@ -130,12 +131,20 @@ class PRM2D:
                     self._connect_neighbors(q_rand, neighbors)
                     self.num_nodes_expanded += 1
                     added += 1
+                    is_added = True
                 self.edge_connection_time += time.perf_counter() - edge_start
+                if stop_when_found and added % 20 == 0 and is_added:
+                    # check if path is found or not
+                    pathfinding_start = time.perf_counter()
+                    path = self.graph.get_shortest_path(self.q_start, self.q_goal)
+                    self.pathfinding_time += time.perf_counter() - pathfinding_start
+                    if path is not None:
+                        return path
 
             # Pathfinding phase
             pathfinding_start = time.perf_counter()
             path = self.graph.get_shortest_path(self.q_start, self.q_goal)
-            self.pathfinding_time = time.perf_counter() - pathfinding_start
+            self.pathfinding_time += time.perf_counter() - pathfinding_start
             return path
         finally:
             self.total_time = time.perf_counter() - total_start
