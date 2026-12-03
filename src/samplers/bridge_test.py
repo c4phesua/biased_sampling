@@ -29,6 +29,7 @@ class BridgeTestValidStateSampler(BaseValidStateSampler):
         space_info: SpaceInformation,
         max_attempts: int = 100,
         std: Optional[float] = None,
+        uniform_prob: float = 0.15,
         seed = None
     ):
         super().__init__(space_info, name="BridgeTestValidStateSampler")
@@ -40,6 +41,8 @@ class BridgeTestValidStateSampler(BaseValidStateSampler):
 
         # Allocate an underlying state sampler.
         self.sampler = self.si.alloc_state_sampler(self.sampler_class, seed=seed)
+        self.rng = np.random.default_rng(seed)
+        self.uniform_prob = uniform_prob
 
         if not std:
             std = self.si.get_maximum_extent() * self.STD_DEV_AS_SPACE_EXTENT_FRACTION
@@ -66,6 +69,14 @@ class BridgeTestValidStateSampler(BaseValidStateSampler):
 
     def sample(self, state):
         self.sampler._validate_state(state)
+
+        # mixing uniform sampler to keep probabilistic completeness
+        if self.rng.random() < self.uniform_prob:
+            for _ in range(self.max_attempts):
+                self.sampler.sample_uniform(state)
+                if self.si.is_valid(state):
+                    return True
+            return False
 
         endpoint = State(state.values.copy())
         for _ in range(self.max_attempts):
