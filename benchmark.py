@@ -13,6 +13,7 @@ MAP_SIZE = 20.0
 WIDTHS = [2.0, 1.0, 0.5, 0.25, 0.1]
 SAMPLE_NUM = 2000
 K_NEIGHBORS = 15
+BRIDGE_UNIFORM_PROB = 0.25
 
 MAPS = {
     "Single Passage": create_single_passage_map,
@@ -28,7 +29,7 @@ def get_sampler(name, space_info):
     elif name == "Gaussian":
         return GaussianValidStateSampler(space_info)
     elif name == "Bridge":
-        return BridgeTestValidStateSampler(space_info)
+        return BridgeTestValidStateSampler(space_info, uniform_prob=BRIDGE_UNIFORM_PROB)
     raise ValueError(f"Unknown sampler: {name}")
 
 
