@@ -1,9 +1,9 @@
 import numpy as np
 import pandas as pd
 
-from src.core import PRM2D
-from src.evaluate.benchmarking import create_bug_trap_map
-from src.samplers import BridgeTestValidStateSampler
+from core import NodeGraph, PRM2D
+from evaluate.benchmarking import create_bug_trap_map
+from samplers import BridgeTestValidStateSampler
 
 NUM_RUNS = 50
 MAP_SIZE = 20.0
@@ -17,15 +17,27 @@ if __name__ == '__main__':
 
     sigma_records = []
     ALPHAS = [0.25, 0.5, 1.0, 1.5, 3.0, 6.0, 10.0]
+
     for alpha in ALPHAS:
         std = alpha * TARGET_WIDTH
         succ, checks, times = 0, [], []
 
         for run_idx in range(NUM_RUNS):
+            graph = NodeGraph()
             sampler = BridgeTestValidStateSampler(
-                si, max_attempts=500, std=std, uniform_prob=P_UNIFORM, seed=run_idx
+                space_info=si,
+                max_attempts=500,
+                std=std,
+                uniform_prob=P_UNIFORM,
+                seed=run_idx,
             )
-            planner = PRM2D(si, sampler, q_start, q_goal)
+            planner = PRM2D(
+                space_information=si,
+                graph=graph,
+                q_start=q_start,
+                q_goal=q_goal,
+                sampler=sampler,
+            )
             path = planner.run(sample_num=SAMPLE_NUM, k=15, stop_when_found=True)
 
             if path is not None:
@@ -55,10 +67,21 @@ if __name__ == '__main__':
         succ, checks, times = 0, [], []
 
         for run_idx in range(NUM_RUNS):
+            graph = NodeGraph()
             sampler = BridgeTestValidStateSampler(
-                si, max_attempts=500, std=fixed_std, uniform_prob=P_UNIFORM, seed=run_idx
+                space_info=si,
+                max_attempts=500,
+                std=fixed_std,
+                uniform_prob=P_UNIFORM,
+                seed=run_idx,
             )
-            planner = PRM2D(si, sampler, q_start, q_goal)
+            planner = PRM2D(
+                space_information=si,
+                graph=graph,
+                q_start=q_start,
+                q_goal=q_goal,
+                sampler=sampler,
+            )
             path = planner.run(sample_num=SAMPLE_NUM, k=k_val, stop_when_found=True)
 
             if path is not None:
